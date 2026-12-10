@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HANS R. MORING — Computer Engineering & Full-Stack Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#FAFAFA',
+            ink: '#111111',
+            rule: '#E2E2E2',
+            forest: '#1B4332',
+            'forest-light': '#2D6A4F',
+            'dark-paper': '#0E0F0F',
+            'dark-ink': '#F2F2F2',
+            'dark-rule': '#262828',
+            'dark-forest': '#52B788',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Editorial Swiss-Grid & Print Stylesheet */
+    @layer base {
+      body {
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+    }
+
+    /* Subtle accordion transition without visual bloat */
+    .drawer-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-content.open {
+      grid-template-rows: 1fr;
+    }
+    .drawer-inner {
+      overflow: hidden;
+    }
+
+    /* Print-Ready Stylesheet: Clean single/two-page document layout */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        font-size: 9.5pt !important;
+        line-height: 1.45 !important;
+      }
+
+      /* Hide interactive UI controls in print */
+      .no-print {
+        display: none !important;
+      }
+
+      /* Reset dark mode classes during print */
+      .dark, .dark * {
+        background-color: transparent !important;
+        color: #111111 !important;
+        border-color: #D4D4D4 !important;
+      }
+
+      /* Ensure all project drawers expand automatically when printing */
+      .drawer-content {
+        grid-template-rows: 1fr !important;
+        display: block !important;
+      }
+      .drawer-inner {
+        overflow: visible !important;
+      }
+
+      /* Remove shadows/backgrounds and keep clean borders */
+      .sheet-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+      }
+
+      .project-card {
+        display: block !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      a[href^="http"]::after {
+        content: "";
+      }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink dark:bg-dark-paper dark:text-dark-ink transition-colors duration-150 selection:bg-forest selection:text-white dark:selection:bg-dark-forest dark:selection:text-dark-paper">
+
+  <!-- Top Utility Bar (Hidden on Print) -->
+  <nav class="no-print sticky top-0 z-30 border-b border-rule dark:border-dark-rule bg-paper/95 dark:bg-dark-paper/95 backdrop-blur-xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 h-12 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-mono text-xs tracking-tight text-neutral-600 dark:text-neutral-400">
+        <span class="inline-block w-2 h-2 rounded-xs bg-forest dark:bg-dark-forest"></span>
+        <span>CURRICULUM VITAE // INDEX</span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Expand/Collapse All Specs -->
+        <button id="toggleAllSpecsBtn" type="button"
+          class="px-2.5 py-1.5 text-xs font-mono border border-rule dark:border-dark-rule rounded-xs hover:border-ink dark:hover:border-dark-ink transition-colors cursor-pointer"
+          title="Toggle all technical architecture notes">
+          [+ EXPAND SPECS]
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" aria-label="Toggle color theme"
+          class="px-2.5 py-1.5 text-xs font-mono border border-rule dark:border-dark-rule rounded-xs hover:border-ink dark:hover:border-dark-ink transition-colors cursor-pointer flex items-center gap-1.5">
+          <span id="themeIndicator" class="w-2 h-2 rounded-full bg-ink dark:bg-dark-ink"></span>
+          <span id="themeLabel">DARK</span>
+        </button>
+
+        <!-- Print / Save PDF Action -->
+        <button id="printBtn" type="button"
+          class="px-3 py-1.5 text-xs font-mono font-medium bg-forest text-white dark:bg-dark-forest dark:text-dark-paper rounded-xs hover:bg-forest-light dark:hover:opacity-90 transition-colors cursor-pointer flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="square" stroke-linejoin="miter" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/>
+          </svg>
+          <span>PRINT / SAVE PDF</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Document Sheet -->
+  <main class="sheet-container max-w-5xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+
+    <!-- 1. HEADER SECTION -->
+    <header class="border-b-2 border-ink dark:border-dark-ink pb-6 sm:pb-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+        <div class="md:col-span-8">
+          <p class="font-mono text-xs uppercase tracking-widest text-forest dark:text-dark-forest font-semibold mb-2">
+            Engineering &amp; Systems Portfolio
+          </p>
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink dark:text-dark-ink leading-none">
+            HANS R. MORING
+          </h1>
+          <p class="mt-3 text-base sm:text-lg font-medium text-neutral-800 dark:text-neutral-200 leading-snug">
+            Computer Engineering Student <span class="text-neutral-400 dark:text-neutral-600 mx-1">|</span> Full-Stack Developer &amp; Network Security Practitioner
+          </p>
+        </div>
+
+        <!-- Metadata & Contact Grid -->
+        <div class="md:col-span-4 md:text-right font-mono text-xs space-y-2 border-t md:border-t-0 pt-4 md:pt-0 border-rule dark:border-dark-rule">
+          <div class="flex md:justify-end items-center gap-2 text-neutral-700 dark:text-neutral-300">
+            <span class="text-neutral-400 dark:text-neutral-500">LOC:</span>
+            <span>Urdaneta City, Pangasinan, Philippines</span>
+          </div>
+          <div class="flex md:justify-end items-center gap-2">
+            <span class="text-neutral-400 dark:text-neutral-500">GIT:</span>
+            <a href="https://github.com/HaH4ns" target="_blank" rel="noopener noreferrer"
+               class="text-forest dark:text-dark-forest font-medium underline underline-offset-4 hover:opacity-80">
+              github.com/HaH4ns
+            </a>
+          </div>
+          <div class="flex md:justify-end items-center gap-2 text-neutral-700 dark:text-neutral-300">
+            <span class="text-neutral-400 dark:text-neutral-500">INST:</span>
+            <span>PSU – Urdaneta City Campus</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. PROFILE SUMMARY -->
+    <section aria-labelledby="section-profile" class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-6 sm:py-8 border-b border-rule dark:border-dark-rule">
+      <div class="md:col-span-3">
+        <h2 id="section-profile" class="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          01 / Profile Summary
+        </h2>
+      </div>
+      <div class="md:col-span-9">
+        <p class="text-sm sm:text-base leading-relaxed text-neutral-800 dark:text-neutral-200">
+          Bachelor of Science in Computer Engineering candidate at Pangasinan State University – Urdaneta City Campus specializing in resilient full-stack web engineering, hybrid cloud/on-premises infrastructure, Linux server administration, and authorized 802.11 wireless security research. Experienced in architecting fault-tolerant web applications backed by containerized PostgreSQL databases, configuring local fallback Ubuntu nodes, and building custom hardware-software security testbeds.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. FEATURED PROJECTS -->
+    <section aria-labelledby="section-projects" class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-6 sm:py-8 border-b border-rule dark:border-dark-rule">
+      <div class="md:col-span-3 flex flex-col justify-between">
+        <div>
+          <h2 id="section-projects" class="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+            02 / Featured Projects
+          </h2>
+          <p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400 hidden md:block leading-relaxed">
+            Selected engineering builds across full-stack deployment, embedded RF hardware, and virtualized networking.
+          </p>
+        </div>
+
+        <!-- Domain Filter Buttons (Hidden on Print) -->
+        <div class="no-print mt-4 md:mt-6 flex flex-wrap md:flex-col gap-1.5" role="group" aria-label="Filter projects by domain">
+          <button type="button" data-filter="all"
+            class="filter-btn active text-left px-2.5 py-1.5 font-mono text-xs border border-ink dark:border-dark-ink bg-ink text-paper dark:bg-dark-ink dark:text-dark-paper rounded-xs cursor-pointer transition-colors">
+            ALL SYSTEMS (03)
+          </button>
+          <button type="button" data-filter="fullstack"
+            class="filter-btn text-left px-2.5 py-1.5 font-mono text-xs border border-rule dark:border-dark-rule text-neutral-700 dark:text-neutral-300 hover:border-ink dark:hover:border-dark-ink rounded-xs cursor-pointer transition-colors">
+            FULL-STACK &amp; CLOUD
+          </button>
+          <button type="button" data-filter="security"
+            class="filter-btn text-left px-2.5 py-1.5 font-mono text-xs border border-rule dark:border-dark-rule text-neutral-700 dark:text-neutral-300 hover:border-ink dark:hover:border-dark-ink rounded-xs cursor-pointer transition-colors">
+            WIRELESS &amp; NETWORK SEC
+          </button>
+          <button type="button" data-filter="systems"
+            class="filter-btn text-left px-2.5 py-1.5 font-mono text-xs border border-rule dark:border-dark-rule text-neutral-700 dark:text-neutral-300 hover:border-ink dark:hover:border-dark-ink rounded-xs cursor-pointer transition-colors">
+            SYSTEMS &amp; VIRTUAL LAB
+          </button>
+        </div>
+      </div>
+
+      <div class="md:col-span-9 divide-y divide-rule dark:divide-dark-rule" id="projectsList">
+
+        <!-- Project 1: GuideMe -->
+        <article class="project-card pb-6 first:pt-0" data-domains="fullstack systems">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs text-forest dark:text-dark-forest font-semibold uppercase tracking-wide">
+                Capstone System // Hybrid Cloud &amp; On-Premises
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+                GuideMe — Student Guidance &amp; Testing Platform
+              </h3>
+            </div>
+            <span class="font-mono text-xs px-2 py-0.5 border border-rule dark:border-dark-rule rounded-xs text-neutral-600 dark:text-neutral-400">
+              PSU Urdaneta ACTO
+            </span>
+          </div>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+            Institutional counseling, admission testing, and student record management platform built for the PSU Urdaneta Admission, Counselling, and Testing Office (ACTO). Engineered with a dual-tier hybrid deployment topology pairing a primary cloud VPS with an on-premises Ubuntu Server fallback node to guarantee uninterrupted campus examination operations during WAN outages.
+          </p>
+
+          <!-- Tech Stack Tags -->
+          <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">React</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Vite</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">FastAPI</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">PostgreSQL 16</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Docker Compose</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Ubuntu Server</span>
+          </div>
+
+          <!-- Expandable Architecture Drawer -->
+          <div class="mt-3">
+            <button type="button" class="drawer-toggle no-print font-mono text-xs text-forest dark:text-dark-forest hover:underline underline-offset-4 flex items-center gap-1.5 cursor-pointer" aria-expanded="false">
+              <span class="toggle-icon font-bold">+</span>
+              <span>Architecture &amp; Deployment Notes</span>
+            </button>
+            <div class="drawer-content">
+              <div class="drawer-inner">
+                <ul class="mt-2.5 pl-4 border-l-2 border-forest dark:border-dark-forest space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                  <li><strong>Containerized Stack:</strong> Multi-service orchestration via Docker Compose isolating the FastAPI REST backend, React/Vite static bundle, and PostgreSQL 16 relational store.</li>
+                  <li><strong>Hybrid Continuity:</strong> Configured local Ubuntu Server fallback node on campus LAN to sustain offline-capable testing workflows and synchronize records with the cloud VPS.</li>
+                  <li><strong>Data Integrity:</strong> Structured role-based access control (RBAC) for counselors, psychometricians, and student examinees.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2: DIY BW16 Dual-Band Wireless Security Research Platform -->
+        <article class="project-card py-6" data-domains="security">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs text-forest dark:text-dark-forest font-semibold uppercase tracking-wide">
+                Embedded RF Hardware // 802.11 Security Research
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+                DIY BW16 Dual-Band Wireless Security Research Platform
+              </h3>
+            </div>
+            <span class="font-mono text-xs px-2 py-0.5 border border-rule dark:border-dark-rule rounded-xs text-neutral-600 dark:text-neutral-400">
+              2.4GHz / 5GHz
+            </span>
+          </div>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+            Compact dual-band (2.4GHz and 5GHz) 802.11 wireless security assessment device built around the Realtek RTL8720DN (BW16) microcontroller module. Housed in a custom-designed 3D-printed enclosure for portable, self-contained auditing and protocol analysis within isolated, authorized lab environments.
+          </p>
+
+          <!-- Tech Stack Tags -->
+          <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">RTL8720DN (BW16)</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Dual-Band 802.11 a/b/g/n</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Embedded C / Firmware</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Custom 3D-Printed Enclosure</span>
+          </div>
+
+          <!-- Expandable Architecture Drawer -->
+          <div class="mt-3">
+            <button type="button" class="drawer-toggle no-print font-mono text-xs text-forest dark:text-dark-forest hover:underline underline-offset-4 flex items-center gap-1.5 cursor-pointer" aria-expanded="false">
+              <span class="toggle-icon font-bold">+</span>
+              <span>Hardware &amp; Lab Methodology Notes</span>
+            </button>
+            <div class="drawer-content">
+              <div class="drawer-inner">
+                <ul class="mt-2.5 pl-4 border-l-2 border-forest dark:border-dark-forest space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                  <li><strong>Dual-Band Spectrum Coverage:</strong> Addresses legacy 2.4GHz-only research limitations by supporting 5GHz channel scanning, beacon frame inspection, and deauthentication resilience testing.</li>
+                  <li><strong>Custom Mechanical Packaging:</strong> Precision-modeled 3D-printed chassis providing physical protection, thermal clearance, and accessible USB-UART serial debugging headers.</li>
+                  <li><strong>Strict Lab Scope:</strong> Operated exclusively against owned access points and isolated test SSIDs to study 802.11w Protected Management Frames (PMF).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3: Local Virtualized Network & Web Service Lab -->
+        <article class="project-card pt-6" data-domains="systems security fullstack">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="font-mono text-xs text-forest dark:text-dark-forest font-semibold uppercase tracking-wide">
+                Virtualization &amp; Edge Routing // Infrastructure Lab
+              </span>
+              <h3 class="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+                Local Virtualized Network &amp; Web Service Lab
+              </h3>
+            </div>
+            <span class="font-mono text-xs px-2 py-0.5 border border-rule dark:border-dark-rule rounded-xs text-neutral-600 dark:text-neutral-400">
+              VirtualBox / Apache
+            </span>
+          </div>
+
+          <p class="mt-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+            Multi-OS virtualized network sandbox running Kali Linux and Windows 10 guest environments on Oracle VM VirtualBox. Configured internal host-only and bridged network topologies with Apache HTTP Server virtual hosts, local DNS/hostname resolution, and encrypted external ingress via Cloudflare Tunnel and LocalXpose.
+          </p>
+
+          <!-- Tech Stack Tags -->
+          <div class="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Oracle VM VirtualBox</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Kali Linux</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Windows 10</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Apache HTTP Server</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">Cloudflare Tunnel</span>
+            <span class="px-2 py-0.5 bg-neutral-100 dark:bg-neutral-900 border border-rule dark:border-dark-rule rounded-xs">LocalXpose</span>
+          </div>
+
+          <!-- Expandable Architecture Drawer -->
+          <div class="mt-3">
+            <button type="button" class="drawer-toggle no-print font-mono text-xs text-forest dark:text-dark-forest hover:underline underline-offset-4 flex items-center gap-1.5 cursor-pointer" aria-expanded="false">
+              <span class="toggle-icon font-bold">+</span>
+              <span>Network Topology &amp; Routing Notes</span>
+            </button>
+            <div class="drawer-content">
+              <div class="drawer-inner">
+                <ul class="mt-2.5 pl-4 border-l-2 border-forest dark:border-dark-forest space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
+                  <li><strong>Name Resolution &amp; Virtual Hosts:</strong> Mapped custom internal domain names across guest hosts files and Apache vhosts to simulate multi-service enterprise intranet routing.</li>
+                  <li><strong>Zero-Port-Forwarding Ingress:</strong> Exposed local web services securely through CGNAT/NAT boundaries using Cloudflare Tunnel and LocalXpose reverse proxies for remote testing.</li>
+                  <li><strong>Cross-OS Diagnostics:</strong> Used Kali Linux network utilities alongside Windows 10 clients to inspect packet flows, HTTP headers, and firewall rules.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 4. TECHNICAL SKILLS MATRIX -->
+    <section aria-labelledby="section-skills" class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-6 sm:py-8 border-b border-rule dark:border-dark-rule">
+      <div class="md:col-span-3">
+        <h2 id="section-skills" class="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          03 / Technical Skills
+        </h2>
+      </div>
+
+      <div class="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <!-- Domain 1: Full-Stack & Cloud -->
+        <div class="border border-rule dark:border-dark-rule p-4 rounded-xs">
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-forest dark:text-dark-forest pb-2 mb-3 border-b border-rule dark:border-dark-rule">
+            Full-Stack &amp; Cloud
+          </div>
+          <ul class="space-y-1.5 text-sm text-neutral-800 dark:text-neutral-200">
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>React &amp; Vite</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>FastAPI (Python)</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>PostgreSQL 16</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Docker Compose</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>HTML5 / CSS3 / Vanilla JS</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Git Version Control</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Cloudflare Tunnel</span></li>
+          </ul>
+        </div>
+
+        <!-- Domain 2: Systems & Virtualization -->
+        <div class="border border-rule dark:border-dark-rule p-4 rounded-xs">
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-forest dark:text-dark-forest pb-2 mb-3 border-b border-rule dark:border-dark-rule">
+            Systems &amp; Virtualization
+          </div>
+          <ul class="space-y-1.5 text-sm text-neutral-800 dark:text-neutral-200">
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Linux Administration (Ubuntu Server, Kali Linux, Linux Mint XFCE)</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Oracle VM VirtualBox</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Apache HTTP Server</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>Hardware Assembly &amp; Legacy BIOS Configuration</span></li>
+          </ul>
+        </div>
+
+        <!-- Domain 3: Networking & Security -->
+        <div class="border border-rule dark:border-dark-rule p-4 rounded-xs">
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-forest dark:text-dark-forest pb-2 mb-3 border-b border-rule dark:border-dark-rule">
+            Networking &amp; Security
+          </div>
+          <ul class="space-y-1.5 text-sm text-neutral-800 dark:text-neutral-200">
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>TCP/IP Protocol Suite</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>DNS &amp; Local Host Resolution</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>802.11 Wireless Security Assessment</span></li>
+            <li class="flex items-start gap-2"><span class="font-mono text-neutral-400">—</span><span>CompTIA A+, Network+, and Security+ Domain Fundamentals</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EDUCATION -->
+    <section aria-labelledby="section-education" class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-6 sm:py-8">
+      <div class="md:col-span-3">
+        <h2 id="section-education" class="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+          04 / Education
+        </h2>
+      </div>
+
+      <div class="md:col-span-9">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <h3 class="text-base sm:text-lg font-bold tracking-tight">
+            Bachelor of Science in Computer Engineering
+          </h3>
+          <span class="font-mono text-xs text-forest dark:text-dark-forest font-semibold">
+            UNDERGRADUATE CANDIDATE
+          </span>
+        </div>
+        <p class="mt-1 text-sm font-medium text-neutral-800 dark:text-neutral-200">
+          Pangasinan State University – Urdaneta City Campus (PSU Urdaneta)
+        </p>
+        <p class="mt-0.5 font-mono text-xs text-neutral-500 dark:text-neutral-400">
+          Urdaneta City, Pangasinan, Philippines
+        </p>
+        <p class="mt-3 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+          Core coursework and applied research spanning embedded microprocessor systems, digital logic design, computer architecture, operating systems, data communications, and software engineering.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer Colophon -->
+    <footer class="mt-4 pt-6 border-t border-rule dark:border-dark-rule flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono text-xs text-neutral-500 dark:text-neutral-400">
+      <div>
+        HANS R. MORING &bull; URDANETA CITY, PANGASINAN
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/HaH4ns" target="_blank" rel="noopener noreferrer" class="hover:text-ink dark:hover:text-dark-ink underline underline-offset-4">
+          github.com/HaH4ns
+        </a>
+        <span class="no-print">&bull;</span>
+        <button type="button" id="footerPrintBtn" class="no-print hover:text-ink dark:hover:text-dark-ink underline underline-offset-4 cursor-pointer">
+          Export PDF
+        </button>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeLabel = document.getElementById('themeLabel');
+      const printBtn = document.getElementById('printBtn');
+      const footerPrintBtn = document.getElementById('footerPrintBtn');
+      const toggleAllSpecsBtn = document.getElementById('toggleAllSpecsBtn');
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const projectCards = document.querySelectorAll('.project-card');
+      const drawerToggles = document.querySelectorAll('.drawer-toggle');
+
+      // 1. Theme Management (Respects system preference initially, togglable)
+      function applyTheme(isDark) {
+        if (isDark) {
+          htmlEl.classList.add('dark');
+          themeLabel.textContent = 'LIGHT';
+        } else {
+          htmlEl.classList.remove('dark');
+          themeLabel.textContent = 'DARK';
+        }
+      }
+
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let isDarkMode = prefersDark;
+      applyTheme(isDarkMode);
+
+      themeToggleBtn.addEventListener('click', () => {
+        isDarkMode = !isDarkMode;
+        applyTheme(isDarkMode);
+      });
+
+      // 2. Print / Save PDF Trigger
+      function handlePrint() {
+        window.print();
+      }
+      printBtn.addEventListener('click', handlePrint);
+      footerPrintBtn.addEventListener('click', handlePrint);
+
+      // 3. Individual Project Drawer Toggles
+      function setDrawerState(button, open) {
+        const content = button.nextElementSibling;
+        const icon = button.querySelector('.toggle-icon');
+        button.setAttribute('aria-expanded', String(open));
+        if (open) {
+          content.classList.add('open');
+          icon.textContent = '−';
+        } else {
+          content.classList.remove('open');
+          icon.textContent = '+';
+        }
+      }
+
+      drawerToggles.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isCurrentlyOpen = btn.getAttribute('aria-expanded') === 'true';
+          setDrawerState(btn, !isCurrentlyOpen);
+          syncExpandAllButton();
+        });
+      });
+
+      // 4. Global Expand / Collapse All Specs Button
+      let allExpanded = false;
+      function syncExpandAllButton() {
+        const openCount = Array.from(drawerToggles).filter(
+          (btn) => btn.getAttribute('aria-expanded') === 'true'
+        ).length;
+        allExpanded = openCount === drawerToggles.length;
+        toggleAllSpecsBtn.textContent = allExpanded ? '[− COLLAPSE SPECS]' : '[+ EXPAND SPECS]';
+      }
+
+      toggleAllSpecsBtn.addEventListener('click', () => {
+        const targetState = !allExpanded;
+        drawerToggles.forEach((btn) => setDrawerState(btn, targetState));
+        syncExpandAllButton();
+      });
+
+      // 5. Domain Filtering for Featured Projects
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selectedFilter = btn.getAttribute('data-filter');
+
+          // Update active button styles
+          filterButtons.forEach((b) => {
+            b.classList.remove(
+              'active',
+              'border-ink',
+              'dark:border-dark-ink',
+              'bg-ink',
+              'text-paper',
+              'dark:bg-dark-ink',
+              'dark:text-dark-paper'
+            );
+            b.classList.add(
+              'border-rule',
+              'dark:border-dark-rule',
+              'text-neutral-700',
+              'dark:text-neutral-300'
+            );
+          });
+
+          btn.classList.remove(
+            'border-rule',
+            'dark:border-dark-rule',
+            'text-neutral-700',
+            'dark:text-neutral-300'
+          );
+          btn.classList.add(
+            'active',
+            'border-ink',
+            'dark:border-dark-ink',
+            'bg-ink',
+            'text-paper',
+            'dark:bg-dark-ink',
+            'dark:text-dark-paper'
+          );
+
+          // Filter visible cards and adjust padding/dividers cleanly
+          const visibleCards = [];
+          projectCards.forEach((card) => {
+            const domains = card.getAttribute('data-domains').split(' ');
+            const isMatch = selectedFilter === 'all' || domains.includes(selectedFilter);
+            if (isMatch) {
+              card.classList.remove('hidden');
+              visibleCards.push(card);
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+
+          // Normalize vertical spacing for visible subset
+          visibleCards.forEach((card, index) => {
+            card.classList.remove('pt-0', 'pt-6', 'pb-0', 'pb-6', 'py-6');
+            if (visibleCards.length === 1) {
+              // Single item: no extra top/bottom divider padding needed
+            } else if (index === 0) {
+              card.classList.add('pb-6');
+            } else if (index === visibleCards.length - 1) {
+              card.classList.add('pt-6');
+            } else {
+              card.classList.add('py-6');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
